@@ -1,0 +1,58 @@
+diff --git a/app/src/routes/index.tsx b/app/src/routes/index.tsx
+index 94a4579..b1cdcba 100644
+--- a/app/src/routes/index.tsx
++++ b/app/src/routes/index.tsx
+@@ -1866,13 +1866,21 @@ function Faq() {
+     { q: "Nasıl sipariş verebilirim?", a: "Beğendiğiniz esere dokunun, Shopier'deki ürün sayfası açılır. Ödemenizi oradan kartla güvenle yapabilirsiniz." },
+     { q: "Kendi fotoğrafımla ya da sözümle tablo yaptırabilir miyim?", a: "Evet. Kendin Tasarla bölümünde fotoğrafınızı yükleyin ya da sözünüzü yazın, ölçüyü seçip kaydedin. Size verilen kodu Shopier'de sipariş notuna yazmanız yeterli." },
+     { q: "Kişiye özel tasarım yapıyor musunuz?", a: `Evet. Instagram'dan @violart.co hesabına ya da ${EMAIL} adresine fikrinizi yazın, birlikte tasarlayalım.` },
++    { q: "Kendi arabamın tablosunu yaptırabilir miyim?", a: `Evet. Arabanızın yandan çekilmiş bir fotoğrafını ve istediğiniz sözü Instagram'dan @violart.co hesabına ya da ${EMAIL} adresine gönderin. Arabanın çizimini, renkleri ve yazı düzenini biz hazırlarız; onayınızdan sonra baskıya geçer.` },
++    { q: "Tabloyu hediye olarak başka bir adrese gönderebilir miyim?", a: "Evet. Shopier'de ödeme yaparken teslimat adresine hediye edeceğiniz kişinin adını ve adresini yazmanız yeterli. Tablo doğrudan o adrese kargolanır." },
+     {
+       q: "Duvarımda Gör nasıl çalışır?",
+       a: "Bir eserin altındaki 'Duvarımda gör' butonuna dokunun ve kamera iznini verin. Tabloyu parmağınızla sürükleyip iki parmakla büyütebilirsiniz. Kamera izni vermek istemezseniz duvarınızın fotoğrafını yükleyebilirsiniz. Görüntü cihazınızdan çıkmaz.",
+     },
+   ];
++  const faqLd = JSON.stringify({
++    "@context": "https://schema.org",
++    "@type": "FAQPage",
++    mainEntity: qs.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
++  }).replace(/</g, "\\u003c");
+   return (
+     <section className="va-sec" id="sss">
++      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqLd }} />
+       <div className="va-wrap">
+         <div className="va-sec-top">
+           <div>
+diff --git a/app/src/routes/llms[.]txt.ts b/app/src/routes/llms[.]txt.ts
+index 32f29c3..1db1982 100644
+--- a/app/src/routes/llms[.]txt.ts
++++ b/app/src/routes/llms[.]txt.ts
+@@ -1,6 +1,6 @@
+ import { createFileRoute } from '@tanstack/react-router'
+ import { CAT_SEO, CAT_SLUG, SITE, catPath } from '../data/seo'
+-import { PRICE_FROM, WORKS } from '../data/works'
++import { PRICE_FROM, SIZES, WORKS } from '../data/works'
+ 
+ export const Route = createFileRoute('/llms.txt')({
+   server: {
+@@ -16,6 +16,19 @@ export const Route = createFileRoute('/llms.txt')({
+           '',
+           'Ziyaretçiler tabloları sitede kendi duvarlarında deneyebilir, kendi tasarımlarını yapabilir veya kişiye özel (araba, isim, fotoğraftan) tablo isteyebilir. Ödeme Shopier üzerinden yapılır.',
+           '',
++          '## Ölçüler ve fiyatlar',
++          '',
++          ...SIZES.map((x) => `- ${x.size} cm, siyah çerçeveli: ${x.price.toLocaleString('tr-TR')} TL`),
++          '- Kargo ücretsiz; sipariş 2–3 iş gününde kargoya verilir.',
++          '- Hazır koleksiyonda teslimden itibaren 14 gün cayma hakkı vardır; kişiye özel tablolar bu kapsamda değildir.',
++          '',
++          '## Sık sorulanlar',
++          '',
++          '- Kendi arabamın tablosunu yaptırabilir miyim? Evet. Arabanın yandan fotoğrafı ve istenen söz Instagram (@violart.co) ya da e-postayla gönderilir; çizim ve yazı düzeni Violart tarafından hazırlanır, onaydan sonra basılır.',
++          '- Fotoğraftan ya da kendi sözümle tablo olur mu? Evet. Sitedeki Kendin Tasarla bölümünde fotoğraf yüklenir veya söz yazılır, verilen kod Shopier sipariş notuna eklenir.',
++          '- Hediye olarak başka adrese gönderilebilir mi? Evet, Shopier ödeme sayfasında teslimat adresi olarak hediye edilecek kişinin adresi yazılır.',
++          '- Tabloyu duvarda görmeden almak zor mu? Sitedeki Duvarımda Gör özelliğiyle tablo, telefon kamerasıyla kendi duvarında denenebilir.',
++          '',
+           '## Koleksiyonlar',
+           '',
+           cats,
